@@ -1,0 +1,237 @@
+/*
+  Administração (/admin) com a aparência do site. As cores repetem as de frontend/src/estilo.css e tema-escuro.css, e o
+  menu lateral segue o de App.vue: se mudarem lá, ajuste aqui. --destaque é a cor de textos e linhas; --marca, a dos
+  fundos azuis (no escuro elas ficam diferentes).
+*/
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("plus-jakarta-sans-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+:root, html[data-theme="light"] {
+  --destaque: #00558C;
+  --destaque-escuro: #003f69;
+  --marca: #00558C;
+  --marca-escura: #003f69;
+  --cartao: #fff;
+  --apoio: #00B5CC;
+  --apoio-fundo: #e6f7fa;
+  --superficie-2: #f3f6f9;
+  --texto: #14273a;
+  --texto-2: #4d6074;
+  --grade: #e3e9ef;
+  --eixo: #c7d2dd;
+  --borda: #dfe6ee;
+
+  --primary: var(--marca);
+  --secondary: var(--marca);
+  --accent: var(--apoio);
+  --primary-fg: #fff;
+  --body-fg: var(--texto);
+  --body-bg: #fff;
+  --body-quiet-color: var(--texto-2);
+  --body-medium-color: var(--texto-2);
+  --body-loud-color: var(--texto);
+  --header-color: #fff;
+  --header-branding-color: #fff;
+  --header-bg: var(--marca);
+  --header-link-color: #fff;
+  --breadcrumbs-bg: var(--superficie-2);
+  --breadcrumbs-fg: var(--texto-2);
+  --breadcrumbs-link-fg: var(--destaque);
+  --link-fg: var(--destaque);
+  --link-hover-color: var(--destaque-escuro);
+  --link-selected-fg: var(--destaque);
+  --hairline-color: var(--grade);
+  --border-color: var(--eixo);
+  --darkened-bg: var(--superficie-2);
+  --selected-bg: var(--apoio-fundo);
+  --selected-row: var(--apoio-fundo);
+  --button-bg: var(--marca);
+  --button-hover-bg: var(--marca-escura);
+  --default-button-bg: var(--marca);
+  --default-button-hover-bg: var(--marca-escura);
+  --object-tools-bg: var(--marca);
+  --object-tools-hover-bg: var(--marca-escura);
+  --font-family-primary: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+
+/* Modo escuro: "automático" segue o computador; o botão do topo força claro ou escuro (mesma escolha do site) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --destaque: #6cb8ee;
+    --destaque-escuro: #9fd2f6;
+    --marca: #00558c;
+    --marca-escura: #0a6aa8;
+    --cartao: #17212c;
+    --apoio: #2ccbe0;
+    --apoio-fundo: #10363e;
+    --superficie-2: #202d3a;
+    --texto: #e6edf3;
+    --texto-2: #b6c5d3;
+    --grade: #2a3947;
+    --eixo: #43576a;
+    --borda: #2d3d4c;
+    --body-bg: #0f1720;
+    --error-fg: #f28b8b;
+    --message-success-bg: #12331f;
+    --message-warning-bg: #3b2f0e;
+    --message-error-bg: #3d1c19;
+    --message-info-bg: #10363e;
+    --close-button-bg: #56687a;
+    --close-button-hover-bg: #6b7f92;
+    color-scheme: dark;
+  }
+}
+html[data-theme="dark"] {
+  --destaque: #6cb8ee;
+  --destaque-escuro: #9fd2f6;
+  --marca: #00558c;
+  --marca-escura: #0a6aa8;
+  --cartao: #17212c;
+  --apoio: #2ccbe0;
+  --apoio-fundo: #10363e;
+  --superficie-2: #202d3a;
+  --texto: #e6edf3;
+  --texto-2: #b6c5d3;
+  --grade: #2a3947;
+  --eixo: #43576a;
+  --borda: #2d3d4c;
+  --body-bg: #0f1720;
+  --error-fg: #f28b8b;
+  --message-success-bg: #12331f;
+  --message-warning-bg: #3b2f0e;
+  --message-error-bg: #3d1c19;
+  --message-info-bg: #10363e;
+  --close-button-bg: #56687a;
+  --close-button-hover-bg: #6b7f92;
+  color-scheme: dark;
+}
+
+/* Cabeçalho */
+#header { padding: 12px 24px; gap: 12px; }
+#site-name { font-size: 1rem; margin: 0; }
+#site-name a { display: flex; align-items: center; gap: 12px; }
+#site-name img { background: #fff; border-radius: 10px; padding: 3px; }
+#site-name span { display: flex; flex-direction: column; line-height: 1.2; }
+#site-name b { font-size: 1.05rem; font-weight: 800; }
+#site-name small { font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+#site-name a:hover { text-decoration: none; }
+#user-tools { text-transform: none; letter-spacing: 0; font-size: .8rem; }
+.theme-toggle { vertical-align: middle; margin-left: 6px; }
+
+#header #site-name a:link, #header #site-name a:visited, #header #site-name a:hover, #header #site-name a:focus { color: #fff; }
+#user-tools a, #logout-form button { text-transform: none; letter-spacing: 0; font-size: .8rem; font-family: var(--font-family-primary); }
+
+/* Caminho de navegação */
+.breadcrumbs { padding: 10px 24px; font-size: .8rem; border-bottom: 1px solid var(--borda); }
+.breadcrumbs a:focus, .breadcrumbs a:hover { color: var(--destaque-escuro); }
+
+/* Títulos */
+#content h1 { color: var(--destaque); font-size: 1.4rem; font-weight: 700; margin-bottom: 16px; }
+
+/* Menu lateral, como o do site */
+#nav-sidebar { background: var(--marca); border: 0; padding: 0 8px 16px; }
+#nav-sidebar #nav-filter { width: 100%; margin: 12px 0 4px; padding: 8px 10px; border: 0; border-radius: 8px;
+  background: var(--cartao); color: var(--texto); }
+#nav-sidebar .module { background: transparent; border: 0; margin: 0; border-radius: 0; }
+#nav-sidebar .module caption { background: transparent; color: rgba(255, 255, 255, .65); font-size: .68rem; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase; text-align: left; padding: 16px 10px 6px; }
+#nav-sidebar .module caption a { color: inherit; pointer-events: none; text-decoration: none; }
+#nav-sidebar .module tr, #nav-sidebar .module th, #nav-sidebar .module td { background: transparent; border: 0; }
+#nav-sidebar .module th { padding: 7px 10px; border-radius: 8px 0 0 8px; font-weight: 400; }
+#nav-sidebar .module td { padding: 7px 8px; border-radius: 0 8px 8px 0; text-align: right; }
+#nav-sidebar .module th a, #nav-sidebar .module td a { color: rgba(255, 255, 255, .92); }
+#nav-sidebar .module tr:hover th, #nav-sidebar .module tr:hover td { background: rgba(255, 255, 255, .1); }
+#nav-sidebar .module tr.current-model th, #nav-sidebar .module tr.current-model td { background: #fff; }
+#nav-sidebar .module tr.current-model th a, #nav-sidebar .module tr.current-model td a { color: #00558C; font-weight: 700; }
+#nav-sidebar .addlink { font-size: .72rem; }
+#nav-sidebar tr:not(.current-model) .addlink { opacity: .75; }
+.toggle-nav-sidebar { background: var(--marca); color: #fff; border: 0; border-right: 1px solid rgba(255, 255, 255, .2); }
+
+/* Cartões, seções e tabelas */
+.module { border: 1px solid var(--borda); border-radius: 12px; overflow: hidden; background: var(--cartao); }
+.module h2, .module caption, .inline-group h2, fieldset.module > h2, .inline-heading {
+  background: var(--marca); color: #fff; font-size: .82rem; font-weight: 700; letter-spacing: .02em;
+  text-transform: none; text-align: left; padding: 10px 14px; }
+.module caption a { color: #fff; }
+.dashboard .module table th a { font-weight: 600; }
+.dashboard .module tr:hover th, .dashboard .module tr:hover td { background: var(--superficie-2); }
+fieldset.collapse summary, fieldset .fieldset-heading { border-radius: 0; }
+.inline-group { border: 0; }
+.inline-group .module { overflow: visible; }
+.inline-related > h3 { background: var(--superficie-2); color: var(--texto-2); border: 0; }
+#perfil_acesso-group .inline-related > h3 { display: none; }  /* só há um perfil: o "#1" não diz nada */
+.dashboard #content-related { background: transparent; }
+.dashboard #content-related .module { background: var(--superficie-2); }
+
+/* A seleção em duas colunas (empresas e unidades) não pode ser cortada pelo cartão */
+fieldset.module { overflow: visible; }
+fieldset.module > h2, .inline-group > fieldset > h2 { border-radius: 11px 11px 0 0; }
+
+/* Lista de registros */
+#changelist .module, #changelist-form .results { border-radius: 12px; }
+#result_list thead th { background: var(--marca); color: #fff; }
+#result_list thead th a, #result_list thead th a:visited { color: #fff; }
+#result_list thead th.sorted { background: var(--marca-escura); }
+#changelist-filter { border: 1px solid var(--borda); border-radius: 12px; overflow: hidden; }
+#changelist-filter h2 { background: var(--marca); color: #fff; font-weight: 700; }
+#toolbar { border: 1px solid var(--borda); border-radius: 12px; }
+#changelist-search input[type="submit"], #changelist-form .actions button {
+  background: var(--cartao); color: var(--destaque); border: 1px solid var(--destaque); border-radius: 8px; font-weight: 600; }
+
+/* Campos e botões */
+input[type="text"], input[type="password"], input[type="email"], input[type="number"], input[type="url"], input[type="search"],
+textarea, select, .vTextField {
+  border: 1px solid var(--eixo); border-radius: 8px; font-family: var(--font-family-primary); }
+select:not([multiple]) { padding: 6px 10px; height: auto; }
+input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--destaque); outline-offset: 2px; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--destaque); }
+.button, input[type="submit"], input[type="button"], .submit-row input, .object-tools a, .selector-chooseall, .selector-clearall {
+  border-radius: 8px; font-family: var(--font-family-primary); font-weight: 600; text-transform: none; letter-spacing: 0; }
+.submit-row { border: 1px solid var(--borda); border-radius: 12px; background: var(--superficie-2); }
+.selector-available-title, .selector-chosen-title { border-radius: 8px 8px 0 0; }
+ul.errorlist li { border-radius: 8px; }
+
+/* Listas de opções (telas e tipo de acesso): uma por linha, com respiro */
+#perfil_acesso-group div[id$="-telas"], .field-telas div[id="id_telas"] {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px 16px; width: 100%; }
+#perfil_acesso-group input[type="checkbox"], #perfil_acesso-group input[type="radio"],
+.field-telas input[type="checkbox"], .field-tipo input[type="radio"], .field-liberacao input[type="radio"] { margin: 0 6px 0 0; }
+#perfil_acesso-group .field-telas label, .field-telas label { display: flex; align-items: flex-start; width: auto; padding: 2px 0; }
+#perfil_acesso-group .field-tipo label, #perfil_acesso-group .field-liberacao label,
+.field-tipo div label, .field-liberacao div label { padding: 3px 0; }
+
+/* Tela de entrada do admin, como a do site */
+body.login { background: var(--body-bg); }
+.login #container { max-width: 380px; width: calc(100% - 32px); border: 1px solid var(--borda); border-top: 4px solid var(--destaque);
+  border-radius: 12px; overflow: hidden; margin-top: 12vh; }
+.login #header { background: transparent; padding: 24px 24px 0; justify-content: flex-start; }
+.login #header #site-name a { color: var(--destaque); }
+.login #header #site-name img { padding: 0; }
+.login #content { padding: 16px 24px 24px; }
+.login .submit-row { background: transparent; border: 0; padding: 12px 0 0; }
+.login .submit-row input { width: 100%; padding: 10px; }
+
+@media (max-width: 767px) {
+  #header { padding: 12px 16px; }
+  .aligned .form-row { padding-left: 12px; padding-right: 12px; }
+  .aligned .form-row input[type="text"], .aligned .form-row input[type="password"], .aligned .form-row input[type="email"] {
+    box-sizing: border-box; max-width: 100%; }
+  /* o Django deixa este contêiner mais largo que o cartão quando a linha tem recuo */
+  .aligned .form-row div.flex-container { box-sizing: border-box; width: 100%; max-width: 100%; }
+  .breadcrumbs { padding: 10px 16px; }
+
+}
+
+/* Perfis e usuários: as opções de cada tela lado a lado */
+div[id*="tela_"] { display: flex; flex-wrap: wrap; column-gap: 24px; row-gap: 6px; }
+div[id*="tela_"] label { display: inline-flex; align-items: center; gap: 6px; }
+/* No usuário o admin fixa 160px por rótulo, o que joga "Exportar" para a linha de baixo */
+.inline-group div[id*="tela_"] label { width: auto; min-width: 130px; }
+/* No usuário, com um perfil escolhido as marcações individuais não valem: somem da tela */
+.inline-group:has(select[id$="-perfil_permissoes"] option:checked:not([value=""])) .permissoes-individuais { display: none; }

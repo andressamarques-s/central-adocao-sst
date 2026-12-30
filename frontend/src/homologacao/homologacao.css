@@ -1,0 +1,45 @@
+/* Telas de Treinamentos e Acompanhamento: usam as cores, a letra e o modo escuro da Central.
+   Aqui ficam só as peças próprias, sempre dentro de .proto. */
+.proto {
+  /* cor de identificação de cada papel (sempre junto do nome e do ícone) */
+  --papel-tecnico: #0b6b7a;
+  --papel-suporte: #00558c;
+  --papel-enfermeira: #b0296b;
+  --papel-analista: #7a4ac9;
+}
+html[data-modo="escuro"] .proto {
+  --papel-tecnico: #6fd3e2;
+  --papel-suporte: #86c5f2;
+  --papel-enfermeira: #f09ac4;
+  --papel-analista: #b99af0;
+}
+
+.proto .h-cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: 14px; padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 63, 105, .07); }
+.proto .h-titulo { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15px; }
+
+.proto .h-icone { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--apoio-fundo); color: var(--destaque); }
+
+.proto input, .proto select, .proto textarea { width: 100%; }
+.proto textarea { font: inherit; color: var(--texto); background: var(--superficie); border: 1px solid var(--eixo); border-radius: 8px;
+  padding: 9px 12px; resize: vertical; }
+.proto select, .proto input[type="date"], .proto input[type="text"] { height: 40px; }
+.proto select:disabled { background: var(--superficie-2); color: var(--texto-fraco); cursor: not-allowed; }
+.proto input:focus, .proto select:focus, .proto textarea:focus { outline: 2px solid var(--destaque); outline-offset: 0; border-color: var(--destaque); }
+.proto [aria-invalid="true"] { border-color: var(--erro); }
+.proto textarea:focus-visible { outline: 2px solid var(--destaque); }
+
+.proto .h-botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; padding: 9px 16px;
+  color: var(--texto-2); transition: background-color .15s, box-shadow .15s; }
+.proto .h-botao:hover:not(:disabled) { background: var(--superficie-2); }
+.proto .h-botao.primario { background: var(--marca); border-color: var(--marca); color: var(--destaque-texto); }
+.proto .h-botao.primario:hover:not(:disabled) { background: var(--marca-escura); box-shadow: 0 4px 12px rgba(0, 63, 105, .22); }
+.proto .h-botao.pequeno { padding: 5px 11px; font-size: 12px; }
+.proto .h-botao:disabled { opacity: .45; cursor: default; }
+
+.proto .h-erro-campo { margin: 0; color: var(--erro); font-size: 12px; font-weight: 600; }
+.proto .h-abas { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--borda); margin: 20px 0 18px; }
+.proto .h-abas button { display: inline-flex; align-items: center; gap: 8px; background: none; border: none; border-bottom: 3px solid transparent;
+  border-radius: 0; padding: 10px 14px; color: var(--texto-2); }
+.proto .h-abas button[aria-selected="true"] { border-bottom-color: var(--destaque); color: var(--destaque); font-weight: 700; }

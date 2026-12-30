@@ -1,0 +1,7 @@
+{% extends "admin/change_list.html" %}
+
+{% block object-tools-items %}
+  <li><a href="{% url 'admin:core_instituicao_classificar' %}">Classificar unidades ({{ para_classificar }})</a></li>
+  {% if has_add_permission %}<li><a href="{% url 'admin:core_instituicao_importar' %}">Importar planilha</a></li>{% endif %}
+  {{ block.super }}
+{% endblock %}

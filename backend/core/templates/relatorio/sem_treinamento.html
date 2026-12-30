@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Unidades sem registros de presença em treinamentos</title>
+<!--
+  Relatório do indicador "Unidades sem treinamento" (Painel de presença). Mesmo visual do relatório de presença (A4 paisagem).
+  As fontes e o logo vêm de relatorio/presenca.html na hora de gerar (core/presenca.py: renderizar_html_sem_treinamento),
+  no lugar de __FONTES__ e __LOGO__: não ficam repetidos aqui.
+  O JSON do bloco <script id="dados"> (no fim) é o que presenca.relatorio_sem_treinamento devolve:
+  { "titulo": "Todos os campos", "escopo": "filtros em texto", "periodo": "12/01/2027 a 03/02/2027", "observacao": "",
+    "esperadas": 258, "com": 188, "sem": 70, "pct": 27.1,
+    "por_campo": [ { "nome": "ABC", "qtd": 9, "total": 15, "pct": 60.0 } ],
+    "lista": [ { "campo": "ABC", "nome": "ABC/OGX - ..." } ] }
+  Ao inserir o JSON por código, troque "<" por "\u003c" (json_script já faz isso).
+-->
+<style>
+__FONTES__
+
+:root{--navy:#0b2745;--azul:#1b4a7a;--teal:#5cd6c9;--claro:#e9f0f8;--cinza:#7a8799}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:297mm 210mm;margin:0}
+body{background:#d9dee5;font-family:'Fira Sans',Arial,sans-serif;color:#112a46}
+.page{width:297mm;height:209.8mm;background:#fff;position:relative;overflow:hidden;margin:16px auto;break-after:page}
+.page:last-child{break-after:auto}
+.abs{position:absolute;white-space:nowrap}
+.corta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media print{body{background:#fff}.page{margin:0}}
+h2{font-size:20px;font-weight:800;line-height:24px}
+h3{font-size:16px;font-weight:800}
+.sub{font-size:11.5px;color:var(--cinza);margin-top:2px}
+.side{left:0;top:0;width:355px;height:100%;background:var(--navy);color:#fff;overflow:hidden}
+.anel{position:absolute;border:1px solid rgba(255,255,255,.07);border-radius:50%}
+.kpi{width:137px;height:125px;background:#15365a;border:1px solid #24486e;border-radius:14px;position:absolute;padding:14px 16px}
+.kpi b{display:block;font-size:36px;font-weight:800;line-height:44px}
+.kpi i{display:block;width:22px;height:3px;background:var(--teal)}
+.kpi span{position:absolute;left:16px;bottom:12px;font-size:10.5px;font-weight:600;color:#c3d4e8}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;flex:none}
+.trilho{background:var(--claro);border-radius:6px;overflow:hidden}
+.trilho div{height:100%;border-radius:6px;min-width:11px}
+.linha{display:flex;align-items:center;font-size:11px;font-weight:600}
+.topo{left:0;top:0;width:100%;height:79px;background:var(--navy);border-bottom:3px solid var(--teal);color:#fff}
+.rodape{left:54px;right:54px;bottom:18px;display:flex;justify-content:space-between;font-size:9px;color:#9aa6b6;border-top:1px solid #e3e8ef;padding-top:8px}
+.rodape b{color:var(--azul);font-size:10px}
+table{border-collapse:collapse;table-layout:fixed;width:1031px}
+th{background:var(--azul);color:#fff;font-size:8.5px;letter-spacing:1.2px;text-align:left;height:25px;padding:0 0 3px 10px}
+th:first-child{border-radius:7px 0 0 7px}th:last-child{border-radius:0 7px 7px 0}
+td{height:17.8px;font-size:9.5px;padding:0 0 0 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:12px}
+tbody tr:nth-child(odd){background:#f5f8fd}
+</style>
+</head>
+<body>
+<div id="doc"></div>
+<script id="dados" type="application/json">null</script>
+<script>
+const LOGO = "__LOGO__";
+const VERMELHO = '#e0526c', VERDE = '#1fa89a';
+
+const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num = n => Number(n || 0).toLocaleString('pt-BR');
+const pct = (n,t) => (t ? n*100/t : 0).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+const blocos = (a,n) => Array.from({length:Math.ceil(a.length/n)},(_,i)=>a.slice(i*n,i*n+n));
+const hoje = () => new Date().toLocaleDateString('pt-BR');
+
+function exemplo(){
+  return {titulo:'Todos os campos', escopo:'', periodo:'01/01/2027 a 31/01/2027', observacao:'Documento de exemplo · dados fictícios',
+    esperadas:20, com:14, sem:6, pct:30,
+    por_campo:[{nome:'AAA',qtd:4,total:10,pct:40},{nome:'BBB',qtd:2,total:10,pct:20}],
+    lista:[1,2,3,4].map(n=>({campo:'AAA',nome:'Unidade Teste '+n})).concat([5,6].map(n=>({campo:'BBB',nome:'Unidade Teste '+n})))};
+}
+
+function montar(D){
+  const N = D.esperadas || 0, sem = D.sem || 0, com = D.com || 0;
+  const campos = D.por_campo || [], lista = D.lista || [];
+  // Mais de um campo: a capa traz "Campos sem presença registrada em treinamentos" (uma barra por campo).
+  // Um campo só: a capa lista as unidades dele que não têm treinamento (as barras por campo não teriam o que mostrar).
+  // Tudo numa folha só: a altura de cada linha encolhe (de 27 a 15 px) para caber; só passa para outra folha quando há mais de 27.
+  const unico = campos.length === 1;
+  const itensCapa = unico ? lista : campos;
+  const ESPACO_BARRAS = 419, MAX_NA_CAPA = 27, POR_PAGINA = 32;
+  const NA_CAPA = Math.min(itensCapa.length, MAX_NA_CAPA);
+  const unidadesNaCapa = unico ? lista.slice(0, NA_CAPA) : [];
+  const unidadesDaLista = unico ? lista.slice(NA_CAPA) : lista;   // o que sobra vai para as folhas de lista
+  const DESLOC = lista.length - unidadesDaLista.length;           // quantas já saíram na capa (a numeração continua)
+  const tituloCapa = unico ? 'Unidades sem presença registrada em treinamentos' : 'Campos sem presença registrada em treinamentos';
+  const ALT = Math.max(15, Math.min(27, Math.floor(ESPACO_BARRAS / Math.max(1, NA_CAPA))));
+  const COB = Math.min(560, 121 + NA_CAPA * ALT + 56);   // topo do bloco "Cobertura de treinamento"
+  const maior = Math.max(1, ...campos.map(c => c.qtd));
+  const periodo = D.periodo || 'Todos';
+  const paginas = [];
+
+  const topo = (t,s) => `<div class="abs topo"><div class="abs" style="left:54px;top:19px"><h2>${t}</h2><div class="sub" style="color:#a9bcd4">${s}</div></div>
+    <img src="${LOGO}" alt="" class="abs" style="right:54px;top:14px;width:167px"></div>`;
+
+  const linhaCampo = c => `<span class="corta" style="width:100px">${esc(c.nome)}</span>
+    <div class="trilho" style="width:250px;height:11px"><div style="width:${c.qtd*100/maior}%;background:${VERMELHO}"></div></div>
+    <b style="width:42px;text-align:right">${num(c.qtd)}</b>
+    <span style="color:#9aa6b6;font-weight:400;font-size:10px;width:64px;padding-left:6px">de ${num(c.total)}</span>
+    <span style="color:var(--cinza);font-size:10px;width:48px;text-align:right">${pct(c.qtd,c.total)}</span>`;
+
+  // capa
+  paginas.push({capa:true, html:`
+    <div class="abs side">
+      ${[200,300,400].map(r=>`<div class="anel" style="width:${r*2}px;height:${r*2}px;left:${355-r}px;top:${900-r}px"></div>`).join('')}
+      <img src="${LOGO}" alt="Clínica Exemplo" class="abs" style="left:37px;top:45px;width:211px">
+      <div class="abs" style="left:37px;top:167px;font-size:9.5px;font-weight:700;letter-spacing:3px;color:var(--teal)">RELATÓRIO DE PRESENÇA</div>
+      <div class="abs" style="left:37px;top:177px;font-size:24px;font-weight:800;line-height:29px">Unidades sem registros<br>de presença em<br>treinamentos</div>
+      <div class="abs" style="left:37px;top:270px;width:45px;height:4px;background:var(--teal)"></div>
+      <div class="abs corta" style="left:37px;top:288px;width:290px;font-size:15px;font-weight:700">${esc(D.titulo || 'Todos os campos')}</div>
+      <div class="abs" style="left:37px;top:319px;width:228px;height:31px;border:1px solid #3d628c;border-radius:16px;text-align:center;font-size:11px;font-weight:700;line-height:29px">${esc(periodo)}</div>
+      ${[[N,'Unidades da lista'],[com,'Com treinamento'],[sem,'Sem treinamento'],[null,'% sem treinamento']]
+        .map(([v,l],i)=>`<div class="kpi" style="left:${37+(i%2)*148}px;top:${362+Math.floor(i/2)*137}px"><b>${v === null ? pct(sem,N) : num(v)}</b><i></i><span>${l}</span></div>`).join('')}
+      ${D.escopo ? `<div style="position:absolute;left:37px;top:640px;width:290px;height:42px;overflow:hidden;font-size:9px;line-height:14px;color:#8fa3bd">Filtros: ${esc(D.escopo)}</div>` : ''}
+      <div class="abs" style="left:37px;top:690px;font-size:9.5px;line-height:17px;color:#8fa3bd">Gerado em ${hoje()}<br>${esc(D.observacao)}</div>
+    </div>
+    <div class="abs" style="left:389px;top:50px"><h2>${tituloCapa}</h2>
+      <div class="sub">${!sem ? 'Todas as unidades da lista já têm treinamento no período'
+        : unico ? `Campo ${esc(campos[0].nome)} · ${num(campos[0].qtd)} de ${num(campos[0].total)} unidades sem treinamento no período`
+        : `${num(campos.length)} campos têm unidades sem treinamento · do campo com mais unidades pendentes para o com menos`}</div></div>
+    <div class="abs" style="left:389px;top:121px;width:680px">
+      ${unico
+        ? unidadesNaCapa.map((u,i)=>`<div class="linha" style="height:${ALT}px;border-radius:4px;background:${i%2?'#fff':'#f5f8fd'}"><span style="width:38px;padding-left:8px;color:#9aa6b6;font-size:9px">${String(i+1).padStart(2,'0')}</span><span class="corta" style="width:630px">${esc(u.nome)}</span></div>`).join('')
+        : campos.slice(0,NA_CAPA).map(c=>`<div class="linha" style="height:${ALT}px">${linhaCampo(c)}</div>`).join('')}</div>
+    ${itensCapa.length > NA_CAPA ? `<div class="abs sub" style="left:389px;top:${121+NA_CAPA*ALT+4}px">${unico ? `As outras ${num(itensCapa.length-NA_CAPA)} unidades continuam na lista, nas próximas páginas.` : `Os outros ${num(campos.length-NA_CAPA)} campos estão na próxima página.`}</div>` : ''}
+    <div class="abs" style="left:389px;top:${COB}px"><h2>Cobertura de treinamento</h2>
+      <div class="sub">${num(com)} de ${num(N)} unidades da lista já têm treinamento no período</div></div>
+    <div class="abs" style="left:389px;top:${COB+65}px;width:680px;height:26px;display:flex;border-radius:8px;overflow:hidden;background:var(--claro)">
+      <div style="width:${N ? com*100/N : 0}%;background:${VERDE}"></div><div style="width:${N ? sem*100/N : 0}%;background:${VERMELHO}"></div></div>
+    <div class="abs" style="left:389px;top:${COB+105}px;display:flex;gap:36px;font-size:11px;font-weight:700">
+      <span><span class="dot" style="background:${VERDE}"></span>Com treinamento · ${num(com)} (${pct(com,N)})</span>
+      <span><span class="dot" style="background:${VERMELHO}"></span>Sem treinamento · ${num(sem)} (${pct(sem,N)})</span></div>
+    ${unico && !unidadesDaLista.length ? `<div class="abs" style="left:389px;top:${COB+126}px;font-size:11px"><b>Dúvidas? Fale com o suporte SOC:</b>&nbsp; (00) 90000-0000 · suporte@exemplo.org</div>` : ''}
+    <div class="abs" style="left:402px;top:708px;width:654px;height:1px;background:#d5dce5"></div>`});
+
+  // os outros campos
+  blocos(unico ? [] : campos.slice(NA_CAPA),30).forEach((bl,p)=>paginas.push({html: topo('Campos sem presença registrada em treinamentos','Todos os campos com unidades pendentes, da maior para a menor quantidade') +
+    bl.map((c,i)=>`<div class="abs linha" style="left:${45+Math.floor(i/15)*510}px;top:${101+(i%15)*32}px;width:486px;height:23px;border-radius:5px;background:${i%2?'#fff':'#f5f8fd'}">
+      <span style="width:30px;padding-left:8px;color:#9aa6b6;font-size:9px">${String(NA_CAPA+p*30+i+1).padStart(2,'0')}</span>${linhaCampo(c).replace('width:250px','width:150px')}</div>`).join('')}));
+
+  // lista de unidades
+  const folhas = blocos(unidadesDaLista,POR_PAGINA);
+  folhas.forEach((bl,p)=>paginas.push({html: topo('Lista de unidades sem treinamento',`Unidades ${DESLOC+p*POR_PAGINA+1} a ${DESLOC+p*POR_PAGINA+bl.length} de ${num(sem)} · ordenadas por campo`) +
+    `<div class="abs" style="left:43px;top:98px"><table>
+      <colgroup>${[43,130,858].map(w=>`<col style="width:${w}px">`).join('')}</colgroup>
+      <thead><tr>${['Nº','CAMPO','UNIDADE'].map(c=>`<th>${c}</th>`).join('')}</tr></thead>
+      <tbody><tr style="background:#fff"><td colspan="3" style="height:10px"></td></tr></tbody>
+      <tbody>${bl.map((u,i)=>`<tr><td style="color:#9aa6b6;font-size:8.5px">${DESLOC+p*POR_PAGINA+i+1}</td>
+        <td style="font-weight:700;color:var(--azul)">${esc(u.campo)}</td><td style="font-weight:600">${esc(u.nome)}</td></tr>`).join('')}</tbody></table>
+      ${p===folhas.length-1?`<p style="text-align:center;font-size:11px;margin-top:${bl.length>28?12:34}px"><b>Dúvidas? Fale com o suporte SOC:</b>&nbsp; (00) 90000-0000 · suporte@exemplo.org</p>`:''}</div>`}));
+
+  const rodape = `${esc(D.titulo || '')} · Unidades sem registros de presença em treinamentos · ${esc(periodo)}`;
+  document.getElementById('doc').innerHTML = N ? paginas.map((pg,i)=>`<section class="page">${pg.html}
+    ${pg.capa?`<b class="abs" style="right:54px;bottom:26px;font-size:10px;color:var(--azul)">${i+1} / ${paginas.length}</b>`
+      :`<div class="abs rodape"><span>${rodape}</span><b>${i+1} / ${paginas.length}</b></div>`}</section>`).join('')
+    : '<p style="text-align:center;padding:60px">Nenhuma unidade na lista para os filtros selecionados.</p>';
+}
+montar(JSON.parse(document.getElementById('dados').textContent) || exemplo());
+</script>
+</body>
+</html>

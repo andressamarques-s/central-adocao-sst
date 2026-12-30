@@ -1,0 +1,24 @@
+﻿Django==6.1.1
+djangorestframework==3.18.1
+python-dotenv==1.2.3
+# Produção: waitress é o servidor da aplicação e whitenoise entrega os arquivos da interface
+waitress==3.0.2
+whitenoise==6.12.0
+requests==2.34.2
+# Robô dos relatórios sem Exporta Dados (o login usa o Google Chrome instalado no sistema)
+playwright==1.63.0
+xlrd==2.0.2
+# Exportação da Convocação de exames (Excel e PDF)
+openpyxl==3.1.5
+reportlab==5.0.1
+# Reduz a foto do usuário antes de guardar (já vinha junto do reportlab)
+pillow>=12.3
+# Leitura do Google Sheets (treinamentos de implantação e chamados) pela conta de serviço
+google-auth==2.61.0
+# Certificação Geral (certificados e declaração de curso em PDF)
+pymupdf==1.28.2
+#Limitador de login (para evitar ataques de força bruta)
+django-axes==9.1.0
+# Banco cifrado (SQLCipher) e cópia de segurança protegida (zip AES): core/banco_cifrado
+sqlcipher3-wheels==0.5.7
+pyzipper==0.4.0

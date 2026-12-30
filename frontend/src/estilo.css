@@ -1,0 +1,104 @@
+/* Tokens de cor do tema claro. O escuro troca os valores em tema-escuro.css (quem liga é o tema.js).
+   Azul principal = azul da logo do Clínica Exemplo. Fonte: Plus Jakarta Sans. */
+:root {
+  color-scheme: light;
+  --plano: #ffffff;
+  --superficie: #ffffff;
+  --superficie-2: #f3f6f9;
+  --texto: #14273a;
+  --texto-2: #4d6074;
+  --texto-fraco: #8193a6;
+  --grade: #e3e9ef;
+  --eixo: #c7d2dd;
+  --borda: #dfe6ee;
+  --destaque: #00558C;
+  --destaque-escuro: #003f69;
+  /* --destaque é a cor de textos e linhas; --marca é o azul dos fundos (no escuro eles ficam diferentes) */
+  --marca: #00558C;
+  --marca-escura: #003f69;
+  --marca-fixa: #00558C;
+  --texto-apoio: #04343b;
+  --apoio: #00B5CC;
+  --apoio-fundo: #e6f7fa;
+  --calc: #7a4ac9;
+  --calc-fundo: #f1ebfb;
+  --destaque-texto: #ffffff;
+  --serie-1: #00558C;
+  /* Situação (cores fixas de status, sempre acompanhadas de ícone + rótulo) */
+  --st-ativo: #0ca30c;
+  --st-atencao: #fab219;
+  --st-ocioso: #d03b3b;
+  --st-sem: #c3c2b7;
+  --st-pendente: #e1e0d9;
+  --erro: #d03b3b;
+  --sombra: 0 1px 2px rgba(11, 11, 11, 0.06);
+  --raio: 10px;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--plano); color: var(--texto); font-size: 14px; line-height: 1.45; }
+a { color: var(--destaque); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3 { margin: 0; font-weight: 700; color: var(--destaque); text-wrap: balance; }
+h1 { font-size: 22px; }
+h2 { font-size: 16px; }
+h3 { font-size: 14px; }
+
+/* Largo o bastante para acompanhar a barra do topo nos monitores comuns, sem sobra de um lado só */
+.pagina { max-width: 1800px; padding: 24px 28px 48px; }
+@media (max-width: 860px) { .pagina { padding: 20px 16px 40px; } }
+.cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: 12px; padding: 16px; }
+.cartao > h2 { margin-bottom: 4px; }
+.subtitulo { color: var(--texto-2); margin: 2px 0 12px; font-size: 13px; }
+.fraco { color: var(--texto-fraco); }
+.numero { font-variant-numeric: tabular-nums; }
+
+button, input, select {
+  font: inherit; color: inherit; background: var(--superficie);
+  border: 1px solid var(--eixo); border-radius: 8px; padding: 7px 10px;
+}
+button { cursor: pointer; }
+button.primario { background: var(--marca); color: var(--destaque-texto); border-color: var(--destaque); font-weight: 600; }
+button.fantasma { background: transparent; border-color: transparent; color: var(--texto-2); }
+button.fantasma:hover { background: var(--superficie-2); }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+
+.grade-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.kpi .rotulo { color: var(--texto-2); font-size: 13px; }
+.kpi .valor { font-size: 28px; font-weight: 600; margin-top: 2px; }
+.kpi .valor small { font-size: 15px; color: var(--texto-fraco); font-weight: 500; }
+.kpi .nota { color: var(--texto-fraco); font-size: 12px; margin-top: 2px; }
+
+/* Toda tabela longa rola dentro da própria caixa, com o cabeçalho parado (algumas telas definem outra altura) */
+.tabela-rolagem { max-height: 70vh; overflow: auto; }
+.tabela-rolagem.alta { max-height: 60vh; overflow-y: auto; }  /* tabela longa: rolagem própria, cabeçalho fixo */
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--grade); text-align: left; vertical-align: middle; }
+th { color: var(--texto-2); font-weight: 600; font-size: 12px; background: var(--superficie); position: sticky; top: 0; }
+table.tabela-azul th { background: var(--marca); color: #fff; white-space: nowrap; }
+table.tabela-azul th:first-child { border-top-left-radius: 8px; }
+table.tabela-azul th:last-child { border-top-right-radius: 8px; }
+tbody tr:hover { background: var(--superficie-2); }
+
+/* Filtro de coluna dentro da própria célula do título: os dois ficam juntos, inclusive no cabeçalho fixo ao rolar.
+   A cor do texto é fixada porque o cabeçalho azul é branco e os campos herdariam o branco. */
+/* Funil de filtro no título da coluna (components/FiltroTabela.vue e FunilPainel.vue); a cor acompanha a do título */
+.fx-btn { display: inline-grid; place-items: center; width: 20px; height: 20px; margin: 0 0 0 6px; padding: 0; vertical-align: middle;
+  border: 0; border-radius: 5px; color: inherit; background: color-mix(in srgb, currentColor 16%, transparent); cursor: pointer; }
+.fx-btn:hover { background: color-mix(in srgb, currentColor 32%, transparent); }
+th.fx-ativo { box-shadow: inset 0 -3px 0 var(--apoio); }
+th.fx-ativo .fx-btn { background: var(--apoio); color: #04343b; }
+
+table.com-filtros thead th { vertical-align: top; }
+table.com-filtros thead th input, table.com-filtros thead th select {
+  display: block; width: 100%; min-width: 96px; margin-top: 6px; padding: 4px 8px; font-size: 12px; font-weight: 400;
+  color: var(--texto); background: var(--superficie); border: 1px solid var(--eixo); border-radius: 6px; }
+
+.erro { color: var(--erro); }
+
+/* Barra de filtros das telas: todos os campos da mesma altura, e o de empresa sem passar por cima do vizinho */
+.filtros > button, .filtros > select, .filtros > input, .filtros label > select,
+.filtros label > input:not([type='checkbox']):not([type='radio']), .filtros .autocompletar > input { box-sizing: border-box; height: 36px; }
+.filtros .autocompletar.autocompletar { width: 280px; min-width: 0; max-width: 100%; }

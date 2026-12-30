@@ -1,0 +1,61 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Início</a> &rsaquo;
+  <a href="{% url 'admin:core_instituicao_changelist' %}">Instituições acompanhadas</a> &rsaquo; Classificar unidades
+</div>
+{% endblock %}
+
+{% block content %}
+{% if lista_vazia %}
+  <p>A lista está vazia. <a href="{% url 'admin:core_instituicao_importar' %}">Importe a planilha</a> primeiro.</p>
+{% elif not linhas %}
+  <p>Nenhuma unidade para classificar.</p>
+{% else %}
+  <p>Estas unidades do SOC ainda não contam no painel. Escolha só as que você já sabe.</p>
+  <form method="post">
+    {% csrf_token %}
+    <table>
+      <thead><tr><th>Empresa</th><th>Unidade</th><th>CNPJ</th><th>Cidade</th><th>O que fazer</th></tr></thead>
+      <tbody>
+      {% for l in linhas %}
+        <tr>
+          <td>{{ l.empresa }}</td><td>{{ l.unidade }}</td><td>{{ l.cnpj|default:"sem CNPJ" }}</td><td>{{ l.cidade }}</td>
+          <td>
+            <select name="{{ l.campo }}" aria-label="O que fazer com {{ l.unidade }}" style="max-width: 320px">
+              <option value="">Deixar para depois</option>
+              <option value="nova">É uma instituição nova</option>
+              <option value="nao">Não acompanhar</option>
+              <optgroup label="Faz parte de">
+                {% for i in instituicoes %}<option value="{{ i.pk }}">{{ i }}</option>{% endfor %}
+              </optgroup>
+            </select>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="submit-row"><input type="submit" value="Salvar" class="default"></div>
+  </form>
+{% endif %}
+
+{% if decididas %}
+  <h2>Já decididas</h2>
+  <p>Desfazer devolve a unidade para "A classificar", se ela não entrar na lista pelo CNPJ.</p>
+  <form method="post">
+    {% csrf_token %}
+    <table>
+      <thead><tr><th>Empresa</th><th>Unidade</th><th>Ficou em</th><th>Por</th><th>Quando</th><th></th></tr></thead>
+      <tbody>
+      {% for d in decididas %}
+        <tr>
+          <td>{{ d.empresa }}</td><td>{{ d.unidade }}</td><td>{{ d.ficou_em }}</td><td>{{ d.por }}</td><td>{{ d.em|date:"d/m/Y H:i" }}</td>
+          <td><button type="submit" name="desfazer" value="{{ d.id }}" aria-label="Desfazer a escolha de {{ d.unidade }}">Desfazer</button></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </form>
+{% endif %}
+{% endblock %}

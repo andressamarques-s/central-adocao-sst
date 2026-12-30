@@ -1,0 +1,110 @@
+<h2><span class="num">{{ base|add:1 }}</span>Panorama</h2>
+<div class="indices">
+  <div class="indice"><div class="r">IMPLANTAÇÃO</div><div class="v">{{ e.amplitude }}<small>/{{ e.total }}</small></div><div class="d">Módulos com pelo menos um registro. Mede a abrangência de uso do sistema.</div></div>
+  <div class="indice"><div class="r">UTILIZAÇÃO</div><div class="v">{{ e.vitalidade }}<small>/{{ e.total }}</small></div><div class="d">Módulos com movimentação nos últimos {{ regua.atencao }} dias. Mede a frequência e a continuidade do uso.</div></div>
+  <div class="indice"><div class="r">MEDIDOR DE UTILIZAÇÃO</div><div class="v">{{ e.alcance_txt }}</div><div class="d">{% if e.unidades_ativas == 1 %}A unidade usou {{ e.alcance_txt }} dos módulos no período.{% else %}Em média, cada uma das {{ e.unidades_ativas }} unidades usou {{ e.alcance_txt }} dos módulos no período.{% endif %}</div></div>
+</div>
+<div class="modulos">
+  {% for m in e.modulos_lista %}
+    <div class="modulo st-{{ m.classe }}"><b>{{ m.titulo }}</b><span>{{ m.rotulo }}{% if m.situacao != "SEM MOVIMENTO" %} · {{ m.ultima }}{% endif %}</span></div>
+  {% endfor %}
+</div>
+<div class="legenda"><span><i style="background:var(--ativo-i)"></i>Ativo (até {{ regua.ativo }} dias)</span><span><i style="background:var(--atencao-i)"></i>Atenção ({{ regua.ativo|add:1 }} a {{ regua.atencao }} dias)</span><span><i style="background:var(--ocioso-i)"></i>Inativo (mais de {{ regua.atencao }} dias)</span><span><i style="background:var(--sem-i)"></i>Sem registro</span></div>
+
+<h2><span class="num">{{ base|add:2 }}</span>Vidas</h2>
+<div class="vidas">
+  <div class="vida"><div class="r">FUNCIONÁRIOS ATIVOS</div><div class="v">{{ e.vidas_txt.vidas }}</div><div class="d">Hoje, {% if e.unidades_ativas == 1 %}na unidade{% else %}nas {{ e.unidades_ativas }} unidades{% endif %}{% if e.vidas.afastados %} ({{ e.vidas_txt.afastados }} deles afastados){% endif %}.</div></div>
+  <div class="vida"><div class="r">ADMITIDOS NO PERÍODO</div><div class="v mais">+{{ e.vidas_txt.admitidos }}</div><div class="d">Funcionários admitidos no período ({{ periodo }}).</div></div>
+  <div class="vida"><div class="r">INATIVADOS NO PERÍODO</div><div class="v menos">−{{ e.vidas_txt.inativados }}</div><div class="d">Funcionários inativados no mesmo período.</div></div>
+</div>
+
+<h2><span class="num">{{ base|add:3 }}</span>Módulos utilizados</h2>
+<table class="tabela">
+  <thead><tr><th>Módulo</th><th>Situação</th><th>Último movimento</th><th class="n">Registros no período</th></tr></thead>
+  <tbody>
+  {% for m in e.modulos_lista %}
+    <tr><td>{{ m.titulo }}</td><td><span class="pill st-{{ m.classe }}">{{ m.rotulo }}</span></td><td>{{ m.ultima }}</td><td class="n">{{ m.qtd }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<div>
+  <h2><span class="num">{{ base|add:4 }}</span>Uso por unidade</h2>
+  <p class="caixa-texto menor">Cada card é uma unidade: funcionários ativos hoje, admitidos e inativados no período e os módulos usados, agrupados pela situação, com a <b>quantidade de registros no período</b> ao lado de cada um. <b>Medidor de utilização</b> = parte dos módulos que a unidade usou no período.</p>
+  {% if e.cards %}
+    <div class="cards-un">
+    {% for u in e.cards %}
+      <div class="card-un">
+        <div class="cab-un"><div><b>{{ u.nome }}</b>{% if u.local %}<span class="det">{{ u.local }}</span>{% endif %}</div><div class="alc"><span>{{ u.alcance }}</span>medidor de utilização</div></div>
+        <div class="vidas-un"><span><b>{{ u.vidas }}</b> funcionários ativos</span><span class="mais">+{{ u.admitidos }} admitidos</span><span class="menos">−{{ u.inativados }} inativados</span></div>
+        {% for g in u.grupos %}
+          <div class="grupo"><span class="rot {{ g.classe }}">{{ g.rotulo }}</span><div class="etiquetas">{% for m in g.modulos %}<span class="etq st-{{ g.classe }}">{{ m.titulo }}<span class="q">{{ m.qtd }}</span></span>{% endfor %}</div></div>
+          {% if g.tipos_exame %}<div class="tipos">Exames por tipo: {{ g.tipos_exame }}</div>{% endif %}
+        {% endfor %}
+        {% if u.sem_movimento %}<div class="sem-mov">Sem registro: {{ u.sem_movimento|join:", " }}</div>{% endif %}
+      </div>
+    {% endfor %}
+    </div>
+  {% else %}
+    <p class="caixa-texto menor">Nenhuma unidade usou os módulos no período.</p>
+  {% endif %}
+  {% if e.sem_uso %}
+    <div class="sem-uso"><b>Unidades sem nenhum registro no período:</b>
+      {% for u in e.sem_uso %}{{ u.nome }} ({{ u.vidas }} funcionários ativos, +{{ u.admitidos }} admitidos, −{{ u.inativados }} inativados){% if not forloop.last %} · {% endif %}{% endfor %}.</div>
+  {% endif %}
+</div>
+
+<div class="quebra">
+  <h2><span class="num">{{ base|add:5 }}</span>Detalhamento por módulo</h2>
+  <p class="caixa-texto menor">Para cada módulo: o que é medido, {% if unidades_escolhidas %}os números de cada unidade escolhida que o usou.{% else %}o resumo da empresa no período e os números de cada unidade que o usou.{% endif %} A situação da unidade segue a mesma régua: ativo até {{ regua.ativo }} dias, atenção de {{ regua.ativo|add:1 }} a {{ regua.atencao }}, inativo mais de {{ regua.atencao }}.</p>
+  {% for b in e.detalhe %}
+    {% if b.tem_registro %}
+      <div class="mod-bloco{% if b.linhas|length < 6 %} curto{% endif %}">
+        <div class="mod-cab"><span class="nr">{{ base|add:5 }}.{{ b.numero }}</span><b>{{ b.titulo }}</b>{% if b.subtitulo %}<span class="sub">{{ b.subtitulo }}</span>{% endif %}<span class="pill st-{{ b.classe }}">{{ b.rotulo }}</span><span class="ult">Último movimento <b>{{ b.ultima }}</b></span></div>
+        <p class="indicador">{{ b.indicador }}</p>
+        {% if b.resumo %}<div class="resumo-mod">{% for r in b.resumo %}<div class="rs"><div class="r">{{ r.0 }}</div><div class="v">{{ r.1 }}</div></div>{% endfor %}</div>{% endif %}
+        {% if b.distribuicao %}<div class="distrib">{% for d in b.distribuicao %}<span class="st-{{ d.classe }}">{{ d.rotulo }}: {{ d.qtd }}</span>{% endfor %}</div>{% endif %}
+        <table class="lista">
+          <thead><tr><th>{{ b.primeira_coluna }}</th>{% for c in b.colunas %}<th{% if not c.texto %} class="n"{% endif %}>{{ c.rotulo }}</th>{% endfor %}<th>Situação</th></tr></thead>
+          <tbody>
+          {% for l in b.linhas %}
+            <tr><td{% if l.sem_unidade %} class="fraco"{% endif %}>{{ l.nome }}</td>{% for valor, c in l.celulas %}<td class="{% if c.texto %}tp{% else %}n{% endif %}">{% if c.lista %}<ul class="cursos">{% for item in valor %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}{{ valor }}{% endif %}</td>{% endfor %}<td>{% if l.rotulo %}<span class="pill st-{{ l.classe }}">{{ l.rotulo }}</span>{% endif %}</td></tr>
+          {% endfor %}
+          </tbody>
+          {% if b.total %}<tfoot><tr><td>Total</td>{% for valor, c in b.total %}<td class="{% if not c.texto %}n{% endif %}">{{ valor }}</td>{% endfor %}<td></td></tr></tfoot>{% endif %}
+        </table>
+      </div>
+    {% else %}
+      <div class="mod-bloco vazio"><div class="mod-cab"><span class="nr">{{ base|add:5 }}.{{ b.numero }}</span><b>{{ b.titulo }}</b>{% if b.subtitulo %}<span class="sub">{{ b.subtitulo }}</span>{% endif %}<span class="pill st-{{ b.classe }}">{{ b.rotulo }}</span><span class="frase">{{ b.vazio }}</span></div></div>
+    {% endif %}
+  {% endfor %}
+
+  <h2><span class="num">{{ base|add:6 }}</span>Documentação entregue</h2>
+  <p class="caixa-texto menor">Documentos cadastrados no SOCGED. PGR e PCMSO: <b>documentação vigente</b> quando o último envio foi há até 395 dias; depois disso, <b>documentação em atualização</b>. LTCAT e laudos: <b>disponível</b> ou <b>não disponível</b>.</p>
+  <table class="lista">
+    <thead><tr><th>Documento</th><th>Unidades com documento</th><th>Último envio</th><th>Situação</th></tr></thead>
+    <tbody>
+    {% for d in e.documentos %}
+      <tr><td>{{ d.nome }}</td><td>{{ d.unidades }}{% if d.com_documento %}<div class="det">{{ d.com_documento|join:" · " }}</div>{% endif %}{% if d.sem_documento %}<div class="det">Sem o documento: {{ d.sem_documento|join:" · " }}</div>{% endif %}</td><td>{{ d.ultimo }}</td><td><span class="pill st-{{ d.classe }}">{{ d.situacao }}</span></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  {% if e.implantacao %}
+    <h2><span class="num">{{ base|add:7 }}</span>Treinamentos de implantação</h2>
+    <p class="caixa-texto menor">Treinamentos dados pela equipe de suporte a cada unidade, por módulo do sistema.
+      <b>Realizado</b> = treinamento com data de realização. {{ e.implantacao.indicadores.realizados }} de {{ e.implantacao.indicadores.previstos }}
+      treinamentos realizados{% if e.implantacao.indicadores.atrasados %}; {{ e.implantacao.indicadores.atrasados }} com a data prevista vencida{% endif %}.</p>
+    <table class="lista">
+      <thead><tr><th>Unidade</th><th>Realizados</th><th>Pendentes</th></tr></thead>
+      <tbody>
+      {% for u in e.implantacao.unidades %}
+        <tr><td>{{ u.nome }}</td>
+          <td>{% for t in u.realizados %}<span class="etq st-ativo">{{ t.titulo }}{% if t.data %} · {{ t.data }}{% endif %}</span> {% empty %}<span class="fraco">—</span>{% endfor %}</td>
+          <td>{% for t in u.pendentes %}<span class="etq {% if t.atrasado %}st-ocioso{% else %}st-sem{% endif %}">{{ t.titulo }}</span> {% empty %}<span class="fraco">Nenhum</span>{% endfor %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="legenda"><span><i style="background:var(--ativo-i)"></i>Realizado</span><span><i style="background:var(--ocioso-i)"></i>Pendente com a data prevista vencida</span><span><i style="background:var(--sem-i)"></i>Pendente</span></div>
+  {% endif %}
+</div>

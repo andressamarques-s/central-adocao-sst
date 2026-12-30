@@ -1,0 +1,18 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Início</a> &rsaquo;
+  <a href="{% url 'admin:core_instituicao_changelist' %}">Instituições acompanhadas</a> &rsaquo; Importar planilha
+</div>
+{% endblock %}
+
+{% block content %}
+<p>Arquivo CSV com as colunas <b>Campo</b>, <b>Nome</b> e <b>CNPJ</b>. Linhas com o mesmo Campo e Nome viram uma instituição só.</p>
+<p>A importação só acrescenta: nada que já está na lista é alterado ou apagado.</p>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <p><input type="file" name="planilha" accept=".csv" required></p>
+  <div class="submit-row"><input type="submit" value="Importar" class="default"></div>
+</form>
+{% endblock %}

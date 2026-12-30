@@ -1,0 +1,71 @@
+{
+  "nr35": {
+    "titulo": "NR 35 - Trabalho em Altura",
+    "tipo": "padrao",
+    "carga_horaria": "8 (oito) horas",
+    "layouts": [
+      {
+        "id": "a1b2c3",
+        "nome": "Instrutor Exemplo A",
+        "arquivo": "nr35-a1b2c3.pdf"
+      }
+    ],
+    "declaracoes": [
+      {
+        "id": "54417d",
+        "nome": "Responsável técnico(a) A",
+        "arquivo": "declaracao-nr35-54417d-0e49.pdf",
+        "texto": "A <b>Clínica Exemplo SST Ltda</b>, CNPJ 00.000.000/0001-00, localizada na Rua Exemplo, 100, Centro, Cidade Exemplo/UF, DECLARA que {artigo} {instituicao}, formou com aproveitamento satisfatório <b>{qtd} ({qtd_extenso}) {qtd?colaborador|colaboradores}</b> no curso de <b>{curso}</b>, com carga horária de <b>{horas} ({horas_extenso}) {horas?hora|horas}.</b>",
+        "nome_curso": "NR 35 - Trabalho em Altura",
+        "artigo": "a"
+      }
+    ]
+  },
+  "cipa": {
+    "titulo": "NR5 - Comissão Interna de Prevenção de Acidentes - CIPA",
+    "tipo": "padrao",
+    "carga_horaria": "12 (doze) horas",
+    "layouts": [
+      {
+        "id": "d4e5f6",
+        "nome": "Instrutora Exemplo B",
+        "arquivo": "cipa-d4e5f6.pdf"
+      }
+    ],
+    "declaracoes": []
+  },
+  "nr6-epi": {
+    "titulo": "NR6 - Equipamento de Proteção Individual",
+    "tipo": "padrao",
+    "carga_horaria": "4 (quatro) horas",
+    "layouts": [
+      {
+        "id": "0a9b8c",
+        "nome": "Instrutor Exemplo A",
+        "arquivo": "nr6-epi-0a9b8c.pdf"
+      }
+    ],
+    "declaracoes": []
+  },
+  "nr-23-brigada-de-inc-ndio-inst": {
+    "titulo": "NR 23 - Brigada de Incêndio (Instituições)",
+    "tipo": "coletivo",
+    "layouts": [
+      {
+        "id": "f6d0ad",
+        "nome": "Instrutor Exemplo A",
+        "arquivo": "nr-23-brigada-de-inc-ndio-inst-f6d0ad.pdf"
+      }
+    ],
+    "declaracoes": [
+      {
+        "id": "e32ff6",
+        "nome": "Responsável técnico(a) A",
+        "arquivo": "declaracao-nr-23-brigada-de-inc-ndio-inst-e32ff6-1a2a.pdf",
+        "texto": "A <b>Clínica Exemplo SST Ltda</b>, CNPJ 00.000.000/0001-00, localizada na Rua Exemplo, 100, Centro, Cidade Exemplo/UF, DECLARA que {artigo} {instituicao}, formou com aproveitamento satisfatório <b>{qtd} ({qtd_extenso}) {qtd?colaborador|colaboradores}</b> no curso de <b>{curso}</b>, com carga horária de <b>{horas} ({horas_extenso}) {horas?hora|horas}.</b>",
+        "nome_curso": "NR 23 - Brigada de Incêndio (Instituições)",
+        "artigo": "a"
+      }
+    ]
+  }
+}

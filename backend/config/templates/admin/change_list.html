@@ -1,0 +1,6 @@
+{% extends "admin/change_list.html" %}
+
+{% block content %}
+  {% if explicacao %}<p class="explicacao">{{ explicacao }}</p>{% endif %}
+  {{ block.super }}
+{% endblock %}

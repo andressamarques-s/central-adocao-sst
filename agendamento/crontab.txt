@@ -1,0 +1,47 @@
+# Agendamento da rotina (cron do Linux/WSL).
+# Troque CAMINHO_DO_PROJETO pela pasta onde o projeto foi clonado e instale com:
+#   crontab agendamento/crontab.txt        (conferir: crontab -l | remover: crontab -r)
+#
+# A rotina completa tenta rodar de hora em hora, das 05h às 18h, todos os dias, mas só executa na
+# primeira tentativa do dia (--uma-vez-por-dia). Se a máquina estiver desligada às 5h, ela começa quando ligar.
+#
+# O robô abre o Chrome numa tela, e o cron não herda o ambiente do terminal. As variáveis DISPLAY/WAYLAND_DISPLAY/
+# XDG_RUNTIME_DIR abaixo são as do WSL (WSLg; ajuste o uid 1000 se for outro). Numa VM Linux, troque DISPLAY pelo da
+# tela da VM e apague as outras duas. No WSL o cron só roda com o WSL ligado.
+CRON_TZ=America/Sao_Paulo
+DISPLAY=:0
+WAYLAND_DISPLAY=wayland-0
+XDG_RUNTIME_DIR=/run/user/1000
+PATH=/usr/local/bin:/usr/bin:/bin
+# Grava cada linha no log na hora
+PYTHONUNBUFFERED=1
+
+0 5-18 * * * cd CAMINHO_DO_PROJETO/backend && mkdir -p logs && venv/bin/python manage.py sincronizar_tudo --uma-vez-por-dia --notificar >> logs/rotina_$(date +\%Y-\%m-\%d).log 2>&1
+
+# Mais atualizações no dia, só do que vem por requisição (uns 15 minutos cada).
+0 10,13,16 * * * cd CAMINHO_DO_PROJETO/backend && mkdir -p logs && venv/bin/python manage.py sincronizar_tudo --so-requisicoes >> logs/rotina_$(date +\%Y-\%m-\%d).log 2>&1
+
+# Segunda leitura do robô no dia, num horário em que há alguém para resolver um captcha.
+30 11 * * * cd CAMINHO_DO_PROJETO/backend && mkdir -p logs && venv/bin/python manage.py robo_soc >> logs/robo_$(date +\%Y-\%m-\%d).log 2>&1
+
+# Se o robô parou no captcha, confere de hora em hora se alguém já entrou e então lê o que faltou. Sem captcha
+# pendente, não faz nada; com o captcha ainda na tela, não mexe no Chrome.
+0 6-17 * * * cd CAMINHO_DO_PROJETO/backend && mkdir -p logs && venv/bin/python manage.py robo_soc --se-esperando-captcha >> logs/robo_$(date +\%Y-\%m-\%d).log 2>&1
+
+# Contagem de vidas do mês (base do faturamento): todo dia 25. Tenta de hora em hora até uma rodada terminar sem erro.
+30 6-20 25 * * cd CAMINHO_DO_PROJETO/backend && mkdir -p logs && venv/bin/python manage.py sincronizar_contagem --uma-vez-no-mes >> logs/contagem_$(date +\%Y-\%m).log 2>&1
+
+# Planilha de implantação e suporte (Google Sheets): leitura leve, 5 vezes por dia.
+0 7,10,13,16,19 * * * cd CAMINHO_DO_PROJETO/backend && mkdir -p logs && venv/bin/python manage.py sincronizar_planilha_suporte >> logs/planilha_suporte_$(date +\%Y-\%m).log 2>&1
+
+# Presenças em treinamento (aba "Base de dados (Suporte)"): painel de treinamentos e relatórios de presença.
+# Duas leituras por dia: 6h30 e 13h.
+30 6 * * * cd CAMINHO_DO_PROJETO/backend && mkdir -p logs && venv/bin/python manage.py sincronizar_presenca >> logs/presenca_$(date +\%Y-\%m).log 2>&1
+0 13 * * * cd CAMINHO_DO_PROJETO/backend && mkdir -p logs && venv/bin/python manage.py sincronizar_presenca >> logs/presenca_$(date +\%Y-\%m).log 2>&1
+
+# Cópia de segurança do banco e dos anexos: uma só, refeita a cada 7 dias. Confere de hora em hora para não perder
+# a semana se a máquina estiver desligada no horário.
+15 * * * * cd CAMINHO_DO_PROJETO/backend && mkdir -p logs && venv/bin/python manage.py copia_de_seguranca --a-cada-dias 7 >> logs/copia_de_seguranca.log 2>&1
+
+# Registro de acessos: guarda 12 meses e tira só o que passou disso. Uma vez por dia, de madrugada.
+20 3 * * * cd CAMINHO_DO_PROJETO/backend && mkdir -p logs && venv/bin/python manage.py limpar_registro_acessos >> logs/registro_acessos.log 2>&1

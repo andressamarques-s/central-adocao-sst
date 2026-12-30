@@ -1,0 +1,31 @@
+# Ambiente virtual e dependências
+backend/venv/
+node_modules/
+
+# Configuração local e segredos (o modelo está em backend/env.exemplo)
+backend/.env*
+*.Zone.Identifier
+
+# Banco de dados local
+backend/*.sqlite3*
+
+# Arquivos baixados pelo robô e logs da rotina
+backend/downloads/
+backend/logs/
+
+# Cache do Python
+__pycache__/
+*.pyc
+
+# Build do frontend e arquivos do collectstatic
+frontend/dist/
+backend/staticfiles/
+
+# Planilhas e arquivos soltos
+backend/*.xlsx
+backend/*.csv
+backend/dados/
+
+# Editor / assistente
+.vscode/
+.claude/

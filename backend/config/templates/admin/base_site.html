@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% comment %}Administração com a aparência do site (estilos em core/static/admin_central/tema.css).{% endcomment %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title }}{% endblock %}
+
+{# Entra depois de todos os estilos do Django, para valer sobre eles #}
+{% block responsive %}{{ block.super }}
+    <link rel="stylesheet" href="{% static 'admin_central/tema.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'imagens/simbolo-demo.png' %}">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}">
+    <img src="{% static 'imagens/simbolo-demo.png' %}" alt="" width="36" height="36">
+    <span><b>{{ site_header }}</b><small>Administração</small></span>
+  </a>
+</div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

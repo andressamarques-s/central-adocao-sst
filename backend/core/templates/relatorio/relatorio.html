@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório de adoção – {{ rodape }}</title>
+<style>
+/* Fonte embutida (core/fontes): o PDF sai igual com ou sem internet */
+{% if fonte %}@font-face { font-family: "Plus Jakarta Sans"; src: url({{ fonte }}) format("woff2"); font-weight: 400 800; font-style: normal; font-display: block; }{% endif %}
+/* ID-SST 027: A4 em pé, sem gráficos, sem abreviações. Situação sempre com cor + texto. */
+:root {
+  --azul: #00558C; --azul-claro: #e8f2fa; --texto: #14273a; --texto-2: #4d6074; --fraco: #8193a6; --linha: #dfe6ee;
+  --ativo: #0b7a2a; --ativo-f: #e7f6ea; --ativo-b: #b9e3c3; --ativo-i: #1f9d45;
+  --atencao: #8a5c00; --atencao-f: #fff6dc; --atencao-b: #f4dc98; --atencao-i: #e3a008;
+  --ocioso: #a72b2b; --ocioso-f: #fdecec; --ocioso-b: #f3c1c1; --ocioso-i: #d64545;
+  --sem: #4d6074; --sem-f: #f1f4f8; --sem-b: #dbe3eb; --sem-i: #6b7f93;
+}
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #e9eef3; color: var(--texto); font: 12px/1.45 "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif; }
+.folha { width: 210mm; max-width: 100%; margin: 16px auto; background: #fff; padding: 13mm; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+body.pdf { background: #fff; }
+body.pdf .folha { width: auto; margin: 0; padding: 0; box-shadow: none; }
+.quebra { break-before: page; }
+body:not(.pdf) .quebra { margin-top: 26px; padding-top: 22px; border-top: 2px dashed var(--linha); }
+@media print { body { background: #fff; } .folha { width: auto; margin: 0; padding: 0; box-shadow: none; }
+  body:not(.pdf) .quebra { margin-top: 0; padding-top: 0; border-top: 0; } }
+
+.logo { height: 34px; }
+.topo { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-top: 10px; padding-top: 10px; border-top: 4px solid var(--azul); }
+.doc { font-size: 10px; letter-spacing: .1em; color: var(--fraco); font-weight: 600; }
+h1 { font-size: 20px; color: var(--azul); margin: 3px 0 4px; line-height: 1.2; font-weight: 800; }
+.empresa { font-size: 14.5px; font-weight: 800; margin: 0 0 6px; }
+.tipo { display: inline-block; background: var(--azul-claro); color: var(--azul); font-size: 10px; font-weight: 800; letter-spacing: .06em; padding: 3px 10px; border-radius: 99px; text-transform: uppercase; }
+.meta { background: var(--azul-claro); border-radius: 12px; padding: 8px 12px; font-size: 11px; color: var(--texto-2); line-height: 1.8; white-space: nowrap; }
+.meta b { color: var(--texto); }
+.cab-empresa { border-top: 4px solid var(--azul); padding-top: 10px; margin-bottom: 4px; }
+.cab-empresa .empresa { font-size: 16px; color: var(--azul); }
+
+h2 { display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--azul); font-weight: 800; margin: 18px 0 8px; break-after: avoid; }
+.quebra > h2:first-child, .quebra > .cab-empresa + h2 { margin-top: 0; }
+h2 .num { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 50%; background: var(--azul); color: #fff; font-size: 11px; letter-spacing: 0; }
+p { margin: 0 0 6px; }
+.caixa-texto { background: #f7f9fb; border-radius: 12px; padding: 10px 12px; color: var(--texto-2); }
+.caixa-texto.menor { font-size: 10.5px; }
+.caixa-texto b { color: var(--texto); }
+
+.indices, .vidas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 4px 0 12px; }
+.indice, .vida { border-radius: 16px; padding: 12px 14px; background: #f7f9fb; border: 1px solid var(--linha); break-inside: avoid; }
+.indice .r, .vida .r { font-size: 10px; font-weight: 800; letter-spacing: .08em; color: var(--texto-2); }
+.indice .v, .vida .v { font-size: 26px; font-weight: 800; line-height: 1.1; }
+.indice .v small { font-size: 14px; color: var(--fraco); font-weight: 700; }
+.indice .d, .vida .d { font-size: 10.5px; color: var(--texto-2); margin-top: 2px; }
+.vida .v.mais { color: var(--ativo); } .vida .v.menos { color: var(--ocioso); }
+
+.modulos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.modulo { border-radius: 14px; padding: 9px 11px; border: 1px solid; min-height: 50px; break-inside: avoid; }
+.modulo b { display: block; font-size: 11px; line-height: 1.25; }
+.modulo span { display: block; font-size: 9.5px; font-weight: 600; margin-top: 3px; }
+.st-ativo { background: var(--ativo-f); border-color: var(--ativo-b); color: var(--ativo); }
+.st-atencao { background: var(--atencao-f); border-color: var(--atencao-b); color: var(--atencao); }
+.st-ocioso { background: var(--ocioso-f); border-color: var(--ocioso-b); color: var(--ocioso); }
+.st-sem { background: var(--sem-f); border-color: var(--sem-b); color: var(--sem); }
+.legenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 10px; color: var(--texto-2); margin: 8px 0 0; }
+.legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+
+.tabela { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 10.5px; border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; }
+.tabela th { background: var(--azul); color: #fff; text-align: left; padding: 7px 9px; font-weight: 700; }
+.tabela td { padding: 5px 9px; border-top: 1px solid var(--linha); }
+.tabela.empresas { font-size: 9.5px; } .tabela.empresas th, .tabela.empresas td { padding: 5px 6px; }
+.tabela tr { break-inside: avoid; }
+.n { text-align: right; white-space: nowrap; }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 9.5px; font-weight: 800; border: 1px solid; white-space: nowrap; }
+
+.cards-un { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.card-un { border: 1px solid var(--linha); border-radius: 14px; padding: 10px 12px; break-inside: avoid; }
+.cab-un { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 7px; }
+.cab-un b { font-size: 11.5px; line-height: 1.3; display: block; }
+.cab-un .det { font-size: 9.5px; color: var(--fraco); display: block; }
+.alc { text-align: center; background: var(--azul-claro); color: var(--azul); border-radius: 10px; padding: 3px 9px; font-size: 8.5px; font-weight: 700; line-height: 1.1; flex: none; }
+.alc span { display: block; font-size: 15px; font-weight: 800; }
+.vidas-un { display: flex; gap: 10px; flex-wrap: wrap; font-size: 9.5px; color: var(--texto-2); margin: -2px 0 6px; }
+.vidas-un b { color: var(--texto); }
+.vidas-un .mais { color: var(--ativo); font-weight: 800; } .vidas-un .menos { color: var(--ocioso); font-weight: 800; }
+.grupo { display: grid; grid-template-columns: 52px 1fr; gap: 6px; align-items: start; margin-top: 4px; }
+.grupo .rot { font-size: 9px; font-weight: 800; padding-top: 3px; }
+.rot.ativo { color: var(--ativo); } .rot.atencao { color: var(--atencao); } .rot.ocioso { color: var(--ocioso); }
+.etiquetas { display: flex; flex-wrap: wrap; gap: 4px; }
+.etq { font-size: 9.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; border: 1px solid; }
+.etq .q { font-weight: 800; margin-left: 4px; padding-left: 5px; border-left: 1px solid currentColor; }
+.tipos { font-size: 9px; color: var(--texto-2); margin: 3px 0 0 58px; }
+.sem-mov { font-size: 9.5px; color: var(--fraco); margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--linha); }
+.sem-uso { margin-top: 10px; background: #f7f9fb; border-radius: 12px; padding: 9px 12px; font-size: 10.5px; color: var(--texto-2); break-inside: avoid; }
+.sem-uso b { color: var(--texto); }
+
+.mod-bloco { border: 1px solid var(--linha); border-radius: 14px; padding: 10px 12px; margin-bottom: 9px; }
+.mod-bloco.curto { break-inside: avoid; }
+.mod-cab { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mod-cab .nr { font-size: 10px; font-weight: 800; color: var(--azul); }
+.mod-cab b { font-size: 12.5px; }
+.mod-cab .sub { font-size: 10px; color: var(--fraco); }
+.mod-cab .ult { margin-left: auto; font-size: 9.5px; color: var(--texto-2); }
+.indicador { font-size: 10px; color: var(--texto-2); margin: 3px 0 7px; }
+.resumo-mod { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 7px; }
+.rs { background: #f7f9fb; border: 1px solid var(--linha); border-radius: 11px; padding: 4px 10px; min-width: 78px; }
+.rs .r { font-size: 8.5px; font-weight: 800; letter-spacing: .06em; color: var(--texto-2); text-transform: uppercase; }
+.rs .v { font-size: 15px; font-weight: 800; line-height: 1.2; }
+.distrib { display: flex; gap: 6px; flex-wrap: wrap; font-size: 10px; margin-bottom: 7px; }
+.distrib span { border-radius: 99px; padding: 2px 9px; border: 1px solid; font-weight: 700; }
+.lista { width: 100%; border-collapse: collapse; font-size: 10px; }
+.lista th { text-align: left; font-size: 8.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--fraco); padding: 2px 6px 3px; border-bottom: 1px solid var(--linha); }
+.lista th.n { text-align: right; }
+.lista td { padding: 3px 6px; border-bottom: 1px solid #eef2f6; vertical-align: top; }
+.lista tr { break-inside: avoid; }
+.lista tbody tr:last-child td { border-bottom: 0; }
+.lista .tp { color: var(--texto-2); font-size: 9.5px; }
+.lista ul.cursos { margin: 0; padding: 0; list-style: none; }
+.lista ul.cursos li { padding: 2px 0 2px 10px; position: relative; border-bottom: 1px dotted var(--linha); }
+.lista ul.cursos li:last-child { border-bottom: 0; }
+.lista ul.cursos li::before { content: '•'; position: absolute; left: 0; color: var(--azul); }
+.lista .fraco { color: var(--fraco); font-style: italic; }
+.lista .etq { display: inline-block; margin: 1px 2px 1px 0; font-size: 9px; padding: 1px 7px; }
+.lista tfoot td { font-weight: 800; border-top: 1px solid var(--linha); border-bottom: 0; }
+.mod-bloco.vazio { padding: 8px 12px; break-inside: avoid; }
+.mod-bloco.vazio .frase { margin-left: auto; font-size: 10px; color: var(--fraco); }
+
+@media screen and (max-width: 640px) { .folha { width: auto; margin: 0; padding: 16px; } .modulos { grid-template-columns: repeat(2, 1fr); }
+  .indices, .vidas, .cards-un { grid-template-columns: 1fr; } .topo { flex-direction: column; } }
+</style>
+</head>
+<body class="{% if para_pdf %}pdf{% endif %}">
+<div class="folha">
+  {% if logo %}<img class="logo" src="{{ logo }}" alt="Clínica Exemplo">{% endif %}
+  <div class="topo">
+    <div>
+      <div class="doc">ID-SST 027 · REV. 01</div>
+      <h1>Relatório de auditoria e acompanhamento do sistema SOC</h1>
+      {% if cruzado %}
+        <div class="empresa">Relatório cruzado · {{ resumo.empresas }} empresas</div>
+      {% else %}
+        <div class="empresa">{{ empresas.0.nome }}</div>
+        <span class="tipo">{{ empresas.0.tipo_rotulo }}</span>
+        {% if unidades_escolhidas %}<div style="font-size:12px;margin-top:6px">Unidades deste relatório: <b>{{ unidades_escolhidas|join:" · " }}</b></div>{% endif %}
+      {% endif %}
+    </div>
+    <div class="meta">{% if not cruzado %}Empresa <b>{{ empresas.0.codigo }}</b><br>{% endif %}Período <b>{{ periodo }}</b><br>Emissão <b>{{ emitido }}</b></div>
+  </div>
+
+  <h2><span class="num">1</span>Objetivo do relatório</h2>
+  <p class="caixa-texto">Monitorar, auditar e acompanhar o nível de engajamento e a correta utilização do sistema SOC (Saúde Ocupacional Compartilhada) pelas unidades operacionais.</p>
+
+  <h2><span class="num">2</span>Escopo da avaliação</h2>
+  <p class="caixa-texto">Análise quantitativa e qualitativa da utilização dos recursos do sistema SOC pelas unidades, limitando-se aos lançamentos e movimentações realizados no período de competência. A situação de cada módulo é medida no fim do período: <b>ativo</b> = movimento nos últimos {{ regua.ativo }} dias; <b>atenção</b> = de {{ regua.ativo|add:1 }} a {{ regua.atencao }} dias; <b>inativo</b> = mais de {{ regua.atencao }} dias; <b>sem registro</b> = nenhum registro.</p>
+
+  {% if cruzado %}
+    <h2><span class="num">3</span>Panorama das empresas</h2>
+    <div class="indices">
+      <div class="indice"><div class="r">IMPLANTAÇÃO MÉDIA</div><div class="v">{{ resumo.amplitude_txt }}</div><div class="d">Em média, {{ resumo.amplitude_txt }} dos módulos de cada empresa já foram usados.</div></div>
+      <div class="indice"><div class="r">UTILIZAÇÃO MÉDIA</div><div class="v">{{ resumo.vitalidade_txt }}</div><div class="d">Em média, {{ resumo.vitalidade_txt }} dos módulos de cada empresa estão em uso.</div></div>
+      <div class="indice"><div class="r">MEDIDOR DE UTILIZAÇÃO</div><div class="v">{{ resumo.alcance_txt }}</div><div class="d">Média entre as {{ resumo.unidades_ativas }} unidades ativas das {{ resumo.empresas }} empresas.</div></div>
+    </div>
+    <table class="tabela empresas">
+      <thead><tr><th style="width:34%">Empresa</th><th>Tipo</th><th class="n">Implantação</th><th class="n">Utilização</th><th class="n">Medidor de utilização</th><th class="n">Unidades</th><th class="n">Funcionários ativos</th><th class="n">Admitidos</th><th class="n">Inativados</th></tr></thead>
+      <tbody>
+      {% for e in empresas %}
+        <tr><td>{{ e.nome }}</td><td>{{ e.tipo_rotulo }}</td><td class="n">{{ e.amplitude }}/{{ e.total }}</td><td class="n">{{ e.vitalidade }}/{{ e.total }}</td>
+          <td class="n">{{ e.alcance_txt }}</td><td class="n">{{ e.unidades_ativas }}</td><td class="n">{{ e.vidas_txt.vidas }}</td>
+          <td class="n">+{{ e.vidas_txt.admitidos }}</td><td class="n">−{{ e.vidas_txt.inativados }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p style="margin-top:8px;color:var(--fraco);font-size:10.5px">Depois deste resumo vêm as páginas de cada empresa.</p>
+
+    <div class="quebra">
+      <h2><span class="num">4</span>Situação dos módulos por empresa</h2>
+      <p class="caixa-texto menor">Cada card é uma empresa: funcionários ativos, admitidos e inativados no período e os módulos agrupados pela situação, com a quantidade de registros no período.</p>
+      <div class="cards-un">
+      {% for e in empresas %}
+        <div class="card-un">
+          <div class="cab-un"><div><b>{{ e.nome }}</b><span class="det">{{ e.tipo_rotulo }}</span></div><div class="alc"><span>{{ e.alcance_txt }}</span>medidor de utilização</div></div>
+          <div class="vidas-un"><span><b>{{ e.vidas_txt.vidas }}</b> funcionários ativos</span><span class="mais">+{{ e.vidas_txt.admitidos }} admitidos</span><span class="menos">−{{ e.vidas_txt.inativados }} inativados</span></div>
+          {% for g in e.grupos_empresa %}
+            <div class="grupo"><span class="rot {{ g.classe }}">{{ g.rotulo }}</span><div class="etiquetas">{% for m in g.modulos %}<span class="etq st-{{ g.classe }}">{{ m.titulo }}<span class="q">{{ m.qtd }}</span></span>{% endfor %}</div></div>
+          {% endfor %}
+          {% if e.sem_movimento %}<div class="sem-mov">Sem registro: {{ e.sem_movimento|join:", " }}</div>{% endif %}
+        </div>
+      {% endfor %}
+      </div>
+    </div>
+
+    {% for e in empresas %}
+      <div class="quebra">
+        <div class="cab-empresa"><div class="empresa">{{ e.nome }}</div><span class="tipo">{{ e.tipo_rotulo }}</span> <span style="font-size:10.5px;color:var(--texto-2)">Empresa {{ e.codigo }}</span></div>
+        {% include "relatorio/_empresa.html" %}
+      </div>
+    {% endfor %}
+  {% else %}
+    {% with e=empresas.0 %}{% include "relatorio/_empresa.html" %}{% endwith %}
+  {% endif %}
+</div>
+</body>
+</html>
